@@ -11,9 +11,11 @@ namespace EmployeeManagement.Api.Services
         private readonly ApplicationDbContext _context;
 
 
+
         public EmployeeService(ApplicationDbContext context)
         {
             _context = context;
+
         }
 
         public async Task<List<Employee>> GetAll()
@@ -41,6 +43,7 @@ namespace EmployeeManagement.Api.Services
 
             if (employee != null)
             {
+
                 employee.Name = updatedEmployee.Name;
                 employee.Department = updatedEmployee.Department;
                 employee.Salary = updatedEmployee.Salary;

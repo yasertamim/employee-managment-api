@@ -1,7 +1,9 @@
 using EmployeeManagement.Api.Data;
+using EmployeeManagement.Api.Mapping;
 using EmployeeManagement.Api.Services;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +17,7 @@ builder.Services.AddScoped<EmployeeService>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddAutoMapper(cfg => { }, typeof(EmployeeProfile));
 
 var app = builder.Build();
 

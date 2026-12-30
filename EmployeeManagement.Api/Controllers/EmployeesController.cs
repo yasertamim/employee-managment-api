@@ -1,4 +1,5 @@
-﻿using EmployeeManagement.Api.DTOs;
+﻿using AutoMapper;
+using EmployeeManagement.Api.DTOs;
 using EmployeeManagement.Api.Models;
 using EmployeeManagement.Api.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -11,28 +12,23 @@ namespace EmployeeManagement.Api.Controllers
     {
         private readonly EmployeeService _employeeService;
 
+        private readonly IMapper _mapper;
 
-        public EmployeesController(EmployeeService employeeService)
+
+        public EmployeesController(EmployeeService employeeService, IMapper mapper)
         {
 
             _employeeService = employeeService;
+            _mapper = mapper;
         }
 
-        //   [HttpGet]
-        // public async Task<ActionResult<List<Employee>>> GetEmployees()
-        //{
-
-        //            return await _employeeService.GetAll();
-        //      }
 
         [HttpGet]
         public async Task<ActionResult<List<EmployeeResponseDto>>> GetEmployees()
         {
             var employees = await _employeeService.GetAll();
 
-            var employeeDtos = employees.Select(employee => MapToResponseDto(employee)
-
-            ).ToList();
+            var employeeDtos = _mapper.Map<List<EmployeeResponseDto>>(employees);
 
 
             return employeeDtos;
@@ -48,7 +44,7 @@ namespace EmployeeManagement.Api.Controllers
             {
                 return NotFound();
             }
-            var employeeDto = MapToResponseDto(employee);
+            var employeeDto = _mapper.Map<EmployeeResponseDto>(employee);
 
             return employeeDto;
 
@@ -64,16 +60,11 @@ namespace EmployeeManagement.Api.Controllers
         {
 
 
-            var employee = new Employee
-            {
-                Name = employeeDto.Name,
-                Department = employeeDto.Department,
-                Salary = employeeDto.Salary
+            var employee = _mapper.Map<Employee>(employeeDto);
 
-            };
             await _employeeService.Add(employee);
 
-            var employeeResponseDto = MapToResponseDto(employee);
+            var employeeResponseDto = _mapper.Map<EmployeeResponseDto>(employee);
 
             return CreatedAtAction(nameof(GetEmployeeById),
                 new { id = employee.Id }, employeeResponseDto);
@@ -103,12 +94,8 @@ namespace EmployeeManagement.Api.Controllers
 
         public async Task<IActionResult> UpdateEmployee(int id, [FromBody] EmployeeUpdateDto updatedEmployeeDto)
         {
-            var employee = new Employee
-            {
-                Name = updatedEmployeeDto.Name,
-                Department = updatedEmployeeDto.Department,
-                Salary = updatedEmployeeDto.Salary
-            };
+            var employee = _mapper.Map<Employee>(updatedEmployeeDto);
+
             var success = await _employeeService.Update(id, employee);
 
             if (!success)
@@ -121,17 +108,6 @@ namespace EmployeeManagement.Api.Controllers
         }
 
 
-        private EmployeeResponseDto MapToResponseDto(Employee employee)
-        {
-            return new EmployeeResponseDto
-            {
-                Id = employee.Id,
-                Name = employee.Name,
-                Department = employee.Department,
-                Salary = employee.Salary
-            };
 
-
-        }
     }
 }
